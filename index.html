@@ -1,0 +1,169 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Irrigation Pump House Daily Register</title>
+<meta name="claude:search" content="Shared daily register for 46 irrigation pump houses. Record equipment, pumping hours, maintenance contracts, motor lifting and complaints, see a status dashboard, and share to WhatsApp or Excel.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef5f6;--card:#fff;--ink:#10262e;--line:#cbdde0;--a:#086e7d;--a2:#35b6c4;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+[data-t=paddy]{--bg:#f1f6ea;--a:#3b6d1f;--a2:#8cbf3f;--line:#d3e0c4}
+[data-t=monsoon]{--bg:#eef0fa;--a:#3949a3;--a2:#7d8ff0;--line:#d1d6ef}
+[data-t=night]{--bg:#0d1b22;--card:#152a34;--ink:#e3f1f3;--line:#2b4652;--a:#14808f;--a2:#4fd0dc;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{background:var(--a);color:#fff;padding:12px;display:flex;gap:12px;align-items:center}
+h1{font-size:19px;margin:0;flex:1}h2{font-size:17px}
+.spin{animation:s 4s linear infinite;transform-origin:32px 32px}.flow{animation:f 2s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}@keyframes f{to{transform:translateX(-32px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--ink);padding:12px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0}
+nav button.on{border-color:var(--a2);font-weight:700}
+main{padding:12px 12px 110px;max-width:1150px;margin:auto}
+button,.btn,input,select,textarea{font:inherit;border-radius:6px;border:1px solid var(--line);padding:7px 10px;background:var(--card);color:var(--ink)}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block}.pri{background:var(--a);color:#fff}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;background:var(--card);padding:12px;border:1px solid var(--line);border-radius:8px}
+label{display:grid;gap:3px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wrap{overflow-x:auto;background:var(--card);border-radius:8px}table{width:100%;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stats button{text-align:left;color:#fff;border:3px solid transparent;border-radius:14px;padding:12px;font-weight:600}.stats b{display:block;font-size:38px;line-height:1.1}.stats button.on{border-color:var(--ink)}
+.g{background:#177a43}.r{background:#c0392b}.o{background:#9a5b00}.s{background:#556972}
+.meter{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:#177a43}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{text-align:left;min-height:104px;position:relative;overflow:hidden;border-radius:12px;border-width:1px 1px 1px 8px;padding-bottom:14px}
+.ph.g,.ph.r,.ph.o,.ph.s{background:var(--card)}.ph.g{border-color:#177a43}.ph.r{border-color:#c0392b}.ph.o{border-color:#d98a00}.ph.s{border-color:#8a9ca4}
+.ph.run:after{content:"";position:absolute;left:0;right:-40px;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--a2) 0 20px,transparent 20px 40px);animation:w 1.5s linear infinite}
+@keyframes w{to{transform:translateX(-40px)}}
+.bad{color:#d4442f;font-weight:700}
+#fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:50%;padding:0;border:3px solid var(--a2);overflow:hidden;font-size:40px}
+#fab img{width:100%;height:100%;object-fit:cover}
+#as{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(350px,92vw);max-height:65vh;overflow:auto;background:var(--card);border:2px solid var(--a);border-radius:12px;padding:12px}
+#toast{position:fixed;left:12px;bottom:14px;background:#10262e;color:#fff;padding:8px 12px;border-radius:6px;max-width:65vw}
+[hidden]{display:none!important}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--a2) 28%,transparent),transparent 45%) fixed,var(--bg)}
+header{background:linear-gradient(120deg,#062c3b,var(--a) 55%,var(--a2));padding:22px 18px 34px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+header:after{content:'';position:absolute;left:0;bottom:0;width:200%;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 12Q30 0 60 12T120 12V22H0Z' fill='white' fill-opacity='.25'/%3E%3C/svg%3E");animation:tide 7s linear infinite}
+@keyframes tide{to{transform:translateX(-120px)}}
+h1{font-size:clamp(18px,3.5vw,28px);font-weight:800;text-shadow:0 2px 8px #0006}#th{border-radius:30px;background:#ffffff26;color:#fff;border-color:#ffffff66}
+nav{margin:-14px auto 0;position:relative;z-index:2;width:fit-content;max-width:calc(100% - 20px);border-radius:40px;padding:5px;gap:4px;border:1px solid var(--line);box-shadow:0 10px 25px #0003}
+nav button{border:0;border-radius:30px;font-weight:600}nav button.on{background:linear-gradient(120deg,var(--a),var(--a2));color:#fff}
+h2{font-weight:800;margin-top:26px}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:24px;padding:22px;margin:8px 0 16px;box-shadow:0 14px 35px #0000001f}
+.ring{width:132px;height:132px;border-radius:50%;background:conic-gradient(#20b26b var(--p),var(--line) 0);display:grid;place-items:center}
+.ring b{width:102px;height:102px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
+.hero div:last-child{flex:1;min-width:180px}.hero strong{font-size:22px;display:block}
+.stats button{border-radius:22px;padding:18px;box-shadow:0 12px 24px #0003;transition:transform .2s}.stats b{font-size:44px;font-weight:800}
+.stats .g{background:linear-gradient(135deg,#0d6b3c,#1f9d60)}.stats .r{background:linear-gradient(135deg,#a5231b,#e0533d)}.stats .o{background:linear-gradient(135deg,#8a4d00,#bd7400)}.stats .s{background:linear-gradient(135deg,#34495a,#64808f)}
+.ph{border:0;border-top:6px solid;border-radius:18px;padding:14px 14px 18px;box-shadow:0 6px 18px #0000001c;transition:transform .2s,box-shadow .2s}
+.ph b{font-size:16px}.ph:hover,.stats button:hover{transform:translateY(-4px)}
+form,.wrap{border-radius:20px;box-shadow:0 8px 24px #0000001a;border:0}input,select,button,.btn{border-radius:12px}.pri{background:linear-gradient(120deg,var(--a),var(--a2));border:0;font-weight:800}
+th{background:color-mix(in srgb,var(--a) 14%,var(--card))}#as{border-radius:22px;box-shadow:0 20px 50px #0005}#fab{box-shadow:0 8px 24px #0006}
+</style>
+<header>
+<svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="Turning pump logo"><circle cx="32" cy="32" r="30" fill="#fff"/><g class="spin" fill="#086e7d"><path id="v" d="M32 32C27 20 31 10 43 9C38 17 40 25 32 32"/><use href="#v" transform="rotate(120 32 32)"/><use href="#v" transform="rotate(240 32 32)"/><circle cx="32" cy="32" r="5"/></g><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#c)"><path class="flow" fill="#35b6c4" opacity=".85" d="M0 50q8-6 16 0t16 0t16 0t16 0t16 0t16 0V64H0Z"/></g></svg>
+<h1>Irrigation Pump House Daily Register</h1>
+<button id="th">Change colour</button>
+</header>
+<div id="login" style="max-width:340px;margin:24px auto;padding:16px;display:grid;gap:10px"><b>Staff sign in</b><input id="pw" type="password" placeholder="Office passcode" autocomplete="current-password"><button id="go" class="pri">Sign in</button><p id="msg" role="status"></p></div>
+<div id="app" hidden><button id="out">Sign out</button><nav id="nav"></nav>
+<main><p id="net"></p><div id="top"></div><div id="list"></div></main>
+<div id="as" hidden></div><button id="fab" aria-label="Open assistant">👩‍🔧</button></div><div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const H='house',ST=['Pending','In progress','Completed'];
+const T={
+eq:['Equipment',[[H,'Pump house'],['type','Equipment type','list',['Motor','Pump','Vacuum motor','HT panel','LT panel']],['name','Number / name'],['rating','Rating (HP, kW, kVA)'],['qty','Quantity','number'],['status','Condition','sel',['Working','Under repair','Not working']]]],
+pt:['Pumping time',[[H,'Pump house'],['start','Pumping started','datetime-local'],['stop','Pumping stopped','datetime-local'],['hours','Pumping hours','number']]],
+amc:['AMC contracts',[[H,'Pump house'],['contractor','Contractor name'],['mobile','Mobile number','tel'],['agree','Agreement date','date'],['handover','Site handover date','date'],['end','Completion date','date']]],
+lift:['Motor lifting',[[H,'Pump house'],['date','Date','date'],['motor','Motor number'],['action','Work','sel',['Lifted','Lowered']],['remarks','Remarks']]],
+cmp:['Complaints',[[H,'Pump house'],['date','Date','date'],['complaint','Complaint'],['status','Status','sel',ST],['remarks','Action taken']]]};
+const D={eq:[],pt:[],amc:[],lift:[],cmp:[]};let view='all',db,dl,tab='home',edit=null,pick=null,filter='',names={},A={name:'',photo:''};
+const hn=i=>names[i]||'Pump House '+i,today=()=>new Date().toLocaleDateString('en-CA');
+const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,4000)};
+const save=async(p,v)=>{if(!db){toast('Not saved. Sign in first.');return false}try{v?await db.doc(p).set(v):await db.doc(p).delete();return true}catch(e){toast('Not saved. Check your connection.');return false}};
+const val=(k,v)=>k==H?hn(v):String(v??'').replace('T',' ');
+const wa=(text,num='')=>'https://wa.me/'+num+'?text='+encodeURIComponent(text.length>3000?text.slice(0,3000)+'\n… (more in Excel)':text);
+const phone=m=>{const d=String(m||'').replace(/\D/g,'');return d.length==10?'91'+d:d};
+const sorted=k=>[...D[k]].sort((a,b)=>String(b.start||b.date||'').localeCompare(a.start||a.date||'')||a.house-b.house);
+const line=(k,r)=>T[k][1].map(f=>f[1]+': '+val(f[0],r[f[0]])).join('\n');
+const running=i=>D.pt.some(r=>r.house==i&&r.start&&!r.stop&&new Date(r.start)<=new Date());
+const open=i=>D.cmp.filter(r=>r.status!='Completed'&&(!i||r.house==i));
+const opts=(a,v)=>a.map(([x,l])=>`<option value="${esc(x)}"${x==v?' selected':''}>${esc(l)}</option>`).join('');
+const houses=()=>Array.from({length:46},(_,i)=>[i+1,hn(i+1)]);
+function nav(){$('nav').innerHTML=[['home','Dashboard'],...Object.entries(T).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${l}</button>`).join('')}
+function show(){nav();if(tab=='home'){$('top').innerHTML='';return list()}
+const r=edit||{date:today(),house:pick||1};
+$('top').innerHTML=`<h2>${T[tab][0]}</h2><form id="f">${T[tab][1].map(([k,l,t='text',o])=>`<label>${l}${k==H||t=='sel'?`<select name="${k}">${opts(k==H?houses():o.map(x=>[x,x]),r[k])}</select>`:`<input name="${k}" type="${t=='list'?'text':t}"${t=='list'?' list="dl"':''}${t=='number'?' step="any" min="0"':''} value="${esc(r[k])}"${['type','start','contractor','motor','complaint','date'].includes(k)?' required':''}>${o?`<datalist id="dl">${o.map(x=>`<option value="${x}">`).join('')}</datalist>`:''}`}</label>`).join('')}<button class="pri">${edit?'Save changes':tab=='eq'?'Add equipment':'Add entry'}</button>${edit?'<button type="button" data-cancel>Cancel</button>':''}</form>
+<div class="bar"><select id="flt">${opts([['','All pump houses'],...houses()],filter)}</select><a class="btn" id="share" target="_blank" rel="noopener">Share on WhatsApp</a><button data-xl>Export to Excel</button></div>`;list()}
+function list(){if(tab=='home'){const fix=i=>D.eq.some(r=>r.house==i&&r.status!='Working');
+const test={all:()=>true,run:running,stop:i=>!running(i),cmp:i=>open(i).length>0,fix};
+const count=k=>houses().filter(([i])=>test[k](i)).length,run=count('run');
+let h=`<div class="hero"><div class="ring" style="--p:${run/46*100}%"><b>${Math.round(run/46*100)}%</b></div><div><strong>${run} of 46 pump houses are pumping</strong>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}<br>${open().length} open complaint(s). Tap a coloured card below to filter.</div></div><div class="stats">${[['run','g','💧 Pumping now'],['stop','s','⏸️ Stopped'],['cmp','r','⚠️ With complaints'],['fix','o','🔧 Need repair']].map(([k,c,l])=>`<button class="${c}${view==k?' on':''}" data-fv="${k}"><b>${count(k)}</b>${l}</button>`).join('')}</div>`;
+if(pick){const am=D.amc.filter(r=>r.house==pick);h+=`<h2>${esc(hn(pick))}</h2><div class="bar"><input id="rn" value="${esc(hn(pick))}" maxlength="60" aria-label="Pump house name"><button data-rn>Rename</button></div><p>Contractor: ${esc(am.map(r=>r.contractor+' ('+r.mobile+')').join(', ')||'not entered')}<br>Equipment: ${esc(D.eq.filter(r=>r.house==pick).map(r=>r.type+' '+(r.name||'')+' '+(r.rating||'')+' ('+r.status+')').join('; ')||'not entered')}<br>Open complaints: ${esc(open(pick).map(r=>r.complaint).join('; ')||'none')}</p>`}
+const shown=houses().filter(([i])=>test[view](i));
+h+=`<h2>${view=='all'?'All 46 pump houses':shown.length+' of 46 pump houses'}</h2>${view=='all'?'<p>Edge colour: red = complaint, orange = repair needed, green = pumping, grey = stopped.</p>':'<div class="bar"><button data-fv="all">Show all pump houses</button></div>'}<div class="grid">${shown.map(([i,n])=>{const c=open(i).length,on=running(i),f=fix(i);return`<button class="ph ${c?'r':f?'o':on?'g':'s'}${on?' run':''}" data-ph="${i}"><b>${esc(n)}</b><br>${on?'💧 Pumping':'⏸️ Stopped'}${c?`<br><span class="bad">⚠️ ${c} complaint${c>1?'s':''}</span>`:''}${f?'<br>🔧 Needs repair':''}${!c&&!f?'<br>✅ No issues':''}</button>`}).join('')||'<p>No pump houses in this group.</p>'}</div>`;
+$('list').innerHTML=h;return}
+const k=tab,rows=sorted(k).filter(r=>!filter||r.house==filter);
+$('share').href=wa('*'+T[k][0]+'* '+today()+'\n\n'+(rows.map(r=>line(k,r)).join('\n\n')||'No entries'));
+$('list').innerHTML=rows.length?`<div class="wrap"><table><tr>${T[k][1].map(f=>`<th>${f[1]}`).join('')}<th>Actions</tr>${rows.map(r=>{let x='';if(k=='cmp'){const c=D.amc.filter(a=>a.house==r.house).sort((a,b)=>String(b.end).localeCompare(a.end))[0];x=c&&phone(c.mobile)?`<a class="btn" target="_blank" rel="noopener" href="${esc(wa('Complaint for attention\n'+line(k,r),phone(c.mobile)))}">Send to contractor</a> `:'<small>Add contractor mobile in AMC </small>'}return`<tr>${T[k][1].map(f=>`<td>${esc(val(f[0],r[f[0]]))}`).join('')}<td>${x}<button data-ed="${esc(r.id)}">Edit</button> <button data-del="${esc(r.id)}">Delete</button>`}).join('')}</table></div>`:'<p>No entries yet. Fill in the form above to add the first one.</p>'}
+function alerts(){const out=[],now=new Date(today());
+open().forEach(r=>out.push(`${hn(r.house)}: complaint ${r.status.toLowerCase()}, ${r.complaint}`));
+D.amc.forEach(r=>{if(!r.end)return;const d=Math.round((new Date(r.end)-now)/864e5);if(d<=60)out.push(`${hn(r.house)}: maintenance contract ${d<0?'expired '+-d+' days ago':'ends in '+d+' days'}`)});
+D.eq.filter(r=>r.status!='Working').forEach(r=>out.push(`${hn(r.house)}: ${r.type} ${r.name||''} is ${r.status.toLowerCase()}`));
+const last={};sorted('lift').reverse().forEach(r=>last[r.house+'|'+r.motor]=r);
+Object.values(last).filter(r=>r.action=='Lifted').forEach(r=>out.push(`${hn(r.house)}: motor ${r.motor} is lifted and not yet lowered`));return out}
+const hello=()=>`Hello, I am ${A.name||'your assistant engineer'}. You have ${alerts().length} items needing attention.`;
+function panel(){$('as').innerHTML=`<b>${esc(hello())}</b><ul>${alerts().map(a=>`<li>${esc(a)}`).join('')}</ul><div class="bar"><button class="pri" data-say>Play voice alert</button><a class="btn" target="_blank" rel="noopener" href="${esc(wa(hello()+'\n'+alerts().join('\n')))}">Share alerts</a></div><label>Assistant name<input id="an" value="${esc(A.name)}" maxlength="40"></label><label>Upload her photo<input id="ap" type="file" accept="image/*"></label><button data-as>Save name</button>`}
+function face(){$('fab').innerHTML=/^data:image\/jpeg;base64,[\w+\/=]+$/.test(A.photo)?`<img src="${A.photo}" alt="Assistant">`:'👩‍🔧'}
+function say(){if(!window.speechSynthesis)return toast('Voice is not available in this browser.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(hello()+' '+alerts().slice(0,8).join('. '));u.lang='en-IN';u.voice=speechSynthesis.getVoices().find(v=>/female|heera|veena|zira|samantha|neerja/i.test(v.name))||null;u.pitch=1.15;speechSynthesis.speak(u)}
+document.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;edit=null;filter='';show()}
+else if(d.fv){view=d.fv;list()}
+else if(d.ph){pick=+d.ph;list();scrollTo(0,0)}
+else if(b.id=='th'){const t=['canal','paddy','monsoon','night'],r=document.documentElement;r.dataset.t=t[(t.indexOf(r.dataset.t||'canal')+1)%4];try{localStorage.t=r.dataset.t}catch(e){}}
+else if(b.id=='fab'){$('as').hidden=!$('as').hidden;if(!$('as').hidden){panel();say()}}
+else if('say' in d)say();
+else if('as' in d){if(await save('config/assistant',{...A,name:$('an').value.trim()}))toast('Name saved')}
+else if('rn' in d){if(await save('config/houses',{...names,[pick]:$('rn').value.trim()}))toast('Name saved')}
+else if('cancel' in d){edit=null;show()}
+else if(d.ed){edit=D[tab].find(r=>r.id==d.ed);show();scrollTo(0,0)}
+else if(d.del){if(b.textContent=='Delete'){b.textContent='Tap again to delete'}else save(tab+'/'+d.del,null)}
+else if('xl' in d){if(!dl)return toast('Export is not available in this view.');const f=T[tab][1],w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([f.map(x=>x[1]),...sorted(tab).filter(r=>!filter||r.house==filter).map(r=>f.map(x=>val(x[0],r[x[0]])))]),T[tab][0]);try{await dl.save({filename:tab+'-register-'+today()+'.xlsx',data:new Blob([XLSX.write(w,{type:'array',bookType:'xlsx'})])})}catch(e){toast('Excel file was not saved.')}}};
+document.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));v.house=+v.house;
+if(v.stop&&v.stop<v.start)return toast('Stopped time is earlier than started time.');
+const id=edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+if(await save(tab+'/'+id,v)){edit=null;show();toast('Entry saved')}};
+document.onchange=e=>{const t=e.target;if(t.id=='flt'){filter=t.value;list()}
+if(t.id=='ap'&&t.files[0]){const i=new Image;i.onload=async()=>{const c=document.createElement('canvas');c.width=c.height=240;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,240,240);if(await save('config/assistant',{name:$('an').value.trim(),photo:c.toDataURL('image/jpeg',.8)}))toast('Photo saved')};i.src=URL.createObjectURL(t.files[0])}};
+try{document.documentElement.dataset.t=localStorage.t||'canal'}catch(e){}
+function refresh(){if(!$('rn')||document.activeElement!=$('rn'))list();face()}
+show();
+// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+const API="https://script.google.com/macros/s/AKfycbwa-Sk2vPo-dkFaQZ8Oq3QlB2Osgh1ICW0TtFCK8WoiicjGU2o7Tc3yIjO-txw7nz8S4g/exec";
+let code='',subs=[],seen='',started=false,busy=false;
+async function call(op,path,value){const r=await fetch(API,{method:'POST',body:JSON.stringify({code,op,path,value})});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+const emit=all=>subs.forEach(f=>f(all));
+async function pull(){const all=await call('all'),t=JSON.stringify(all);if(t!=seen){seen=t;emit(all)}$('net').hidden=true}
+const store={
+collection:c=>({onSnapshot:cb=>subs.push(all=>cb({docs:Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({id:p.split('/')[1],data:()=>all[p]}))}))}),
+doc:p=>({onSnapshot:cb=>subs.push(all=>cb({exists:p in all,data:()=>all[p]})),
+set:async v=>{await call('set',p,v);await pull().catch(()=>{})},
+delete:async()=>{await call('delete',p);await pull().catch(()=>{})}})};
+dl={save:async({filename,data})=>{const x=document.createElement('a');x.href=URL.createObjectURL(data);x.download=filename;x.click();setTimeout(()=>URL.revokeObjectURL(x.href),5000)}};
+$('out').onclick=()=>location.reload();
+$('go').onclick=async()=>{if(started||busy)return;busy=true;code=$('pw').value;$('msg').textContent='Signing in…';
+try{const first=await call('all');started=true;db=store;$('login').hidden=true;$('app').hidden=false;$('net').hidden=true;
+const fail=()=>{};
+Object.keys(D).forEach(k=>db.collection(k).onSnapshot(s=>{D[k]=s.docs.map(x=>({...x.data(),id:x.id}));refresh()},fail));
+db.doc('config/houses').onSnapshot(s=>{names=s.exists?{...s.data()}:{};refresh()},fail);
+db.doc('config/assistant').onSnapshot(s=>{A=s.exists?{...s.data()}:A;face()},fail);
+seen=JSON.stringify(first);emit(first);
+setInterval(()=>pull().catch(()=>{$('net').hidden=false;$('net').textContent='Connection lost. Retrying…'}),30000)
+}catch(e){$('msg').textContent='Sign in failed. Check the passcode, web app URL and internet connection.'}busy=false};
+setInterval(()=>{if(tab=='home'&&document.activeElement!=$('rn'))list()},60000);
+</script>
