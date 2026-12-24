@@ -144,7 +144,7 @@ try{document.documentElement.dataset.t=localStorage.t||'canal'}catch(e){}
 function refresh(){if(!$('rn')||document.activeElement!=$('rn'))list();face()}
 show();
 // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
-const API="https://script.google.com/macros/s/AKfycbwa-Sk2vPo-dkFaQZ8Oq3QlB2Osgh1ICW0TtFCK8WoiicjGU2o7Tc3yIjO-txw7nz8S4g/exec";
+const API="https://script.google.com/macros/s/AKfycbwibJE_iBGrPG7CfpQxqqase9ii5DSIe_D3h1cjP15fa1pFkWVlfCvsDEmYL1QUj6yy/exec";
 let code='',subs=[],seen='',started=false,busy=false;
 async function call(op,path,value){const r=await fetch(API,{method:'POST',body:JSON.stringify({code,op,path,value})});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
 const emit=all=>subs.forEach(f=>f(all));
